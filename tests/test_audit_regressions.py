@@ -439,6 +439,98 @@ class BenchmarkIdentityTests(unittest.TestCase):
         self.assertEqual(plan["comparability"]["quality_benchmark.coding"]["status"], "mismatch")
 
 
+class BenchmarkIdentityRequiredTests(unittest.TestCase):
+    """Audit F3: a quality record without a structured benchmark identity fails closed.
+
+    Migration already quarantines this shape; validation and planning must not
+    accept it as reusable, comparable, or rankable evidence.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = support.load_helper()
+
+    def identityless_store(self, values=(66.1, 72.4)):
+        fields = {"quality_benchmark.coding": support.quality_field(value=values[0])}
+        fields["quality_benchmark.coding"].pop("benchmark")
+        store = support.make_store(model_fields=fields, role_fields=["quality_benchmark.coding"])
+        for index, value in enumerate(values[1:], start=2):
+            version = f"2026-02-0{index - 1}"
+            field = support.quality_field(value=value, model_version=version)
+            field.pop("benchmark")
+            model_key = f"fictional/atlas-{index}@{version}"
+            store["models"].append(
+                {
+                    "model_key": model_key,
+                    "provider": "fictional",
+                    "model_id": f"atlas-{index}",
+                    "version": version,
+                    "fields": {"quality_benchmark.coding": field},
+                    "routes": [],
+                }
+            )
+            store["roles"][0]["candidate_models"].append(model_key)
+        return store
+
+    def test_missing_benchmark_identity_is_a_validation_error(self):
+        store = self.identityless_store(values=(66.1,))
+        errors, _ = self.m.validate_store(store)
+        self.assertTrue(
+            any("benchmark" in error and "structured identity" in error for error in errors),
+            errors,
+        )
+
+    def test_missing_identity_fails_validate_and_strict_alike(self):
+        store = self.identityless_store(values=(66.1,))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "store.json"
+            path.write_text(json.dumps(store), encoding="utf-8")
+            self.assertEqual(self.m.main(["validate", str(path)]), 2)
+            self.assertEqual(self.m.main(["validate", str(path), "--strict"]), 2)
+
+    def test_missing_identity_is_not_plannable_for_one_or_two_models(self):
+        for values in ((66.1,), (66.1, 72.4)):
+            store = self.identityless_store(values=values)
+            with self.assertRaises(self.m.StoreError):
+                self.m.build_plan(store, "2026-03-10")
+
+    def test_two_models_without_identity_are_both_named(self):
+        store = self.identityless_store(values=(66.1, 72.4))
+        errors, _ = self.m.validate_store(store)
+        named = [error for error in errors if "quality_benchmark.coding" in error and "structured identity" in error]
+        self.assertEqual(len(named), 2, errors)
+        self.assertTrue(any(error.startswith("models[0]") for error in named), named)
+        self.assertTrue(any(error.startswith("models[1]") for error in named), named)
+
+    def test_comparability_labels_a_missing_identity_unknown_not_absent(self):
+        entries = [
+            {
+                "field": "quality_benchmark.coding",
+                "class": "quality_benchmark",
+                "model_key": "fictional/atlas-x@2026-01-15",
+                "value": 66.1,
+                "unit": "percent of tasks passed",
+            },
+            {
+                "field": "quality_benchmark.coding",
+                "class": "quality_benchmark",
+                "model_key": "fictional/atlas-mini@2026-02-01",
+                "value": 72.4,
+                "unit": "percent of tasks passed",
+            },
+        ]
+        report = self.m._comparability(entries)["quality_benchmark.coding"]
+        self.assertEqual(report["status"], "unknown")
+        self.assertFalse(report["rank_eligible"])
+        self.assertEqual(report["identities"], [{}])
+        self.assertEqual(report["groups"][0]["identity"], {})
+
+    def test_nonbenchmark_evidence_still_validates(self):
+        store = support.make_store(model_fields={}, role_fields=["price.input_per_mtok"])
+        errors, _ = self.m.validate_store(store)
+        self.assertEqual(errors, [])
+
+
 class MigrationTests(unittest.TestCase):
     """Audit: old evidence must survive an explicit migration, not reinterpretation."""
 

@@ -1,7 +1,7 @@
 ---
 name: role-model-mapping
 description: Use when picking models per agent role with evidence.
-version: 2.1.0
+version: 2.1.1
 author: "torch817 (https://github.com/torch817)"
 license: MIT
 platforms: [linux, macos, windows]

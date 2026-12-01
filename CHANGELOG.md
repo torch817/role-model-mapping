@@ -2,6 +2,23 @@
 
 All notable changes to this skill. The store schema is versioned separately in the store's own `schema` field.
 
+## [2.1.1] — 2026-12-01
+
+Patch release. Store, plan and receipt schemas stay at v2/v2/v1; existing stores, plans and receipts remain readable.
+
+### Fixed
+
+- Freshness policy: an explicit `null` `max_age_days` is rejected with a typed error (exit 2) instead of reaching a comparison with `None`; an absent key still inherits the default.
+- Economics: NaN and infinity prices, and costs that overflow, are refused with `EconomicsError` (exit 2), and JSON output forbids non-finite literals.
+- Economics: a malformed cost workload — non-object file, missing required keys, non-object `input_tokens` or `prices`, unreadable or non-JSON file — is refused with a typed error before any field is read; the workload file is closed after reading.
+- Benchmark identity: a `quality_benchmark` value without a structured `benchmark` identity is a validation error (`validate`, `validate --strict` and `plan` exit 2), and identity-less quality entries remain visible in comparability as `unknown` and rank-ineligible instead of being silently skipped. Migration already quarantined the same shape.
+- Ledger: the plan shape is validated before any recorded field is read, so a malformed plan fails with `StoreError` (exit 2) and writes nothing; an entry is serialized before the ledger is opened, so a bad entry cannot create or truncate it; existing lines that are not JSON objects and ledger IO errors are typed errors.
+- Migration: a write failure for `--out` is a typed `StoreError` (exit 2) instead of a traceback.
+
+### Tests
+
+- Added regression coverage for every repair: 7 freshness-policy tests, 20 finite-economics tests plus a re-runnable 72-case probe, 10 workload-shape tests, 6 benchmark-identity tests, 8 ledger tests and 1 migration IO test. Full suite: 142 tests.
+
 ## [2.1.0] — 2026-12-01
 
 Additive. Store, plan and receipt schemas stay at v2/v2/v1; existing plans and receipts remain readable.

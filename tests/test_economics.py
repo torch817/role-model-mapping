@@ -6,6 +6,8 @@ number an unconditional product. These tests pin the corrected arithmetic.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -150,6 +152,104 @@ class SuccessTests(unittest.TestCase):
             path = Path(tmp) / "workload.json"
             path.write_text(json.dumps(workload), encoding="utf-8")
             self.assertEqual(self.e.main(["cost", "--workload", str(path)]), 0)
+
+
+class WorkloadShapeTests(unittest.TestCase):
+    """A malformed workload is a typed refusal, never a traceback or exit 1.
+
+    The cost entry point is the same whether one task is priced from a file or a
+    whole batch is attempted; both paths must validate the envelope first.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.e = support.load_economics()
+
+    def run_cost_cli(self, payload=None, text=None, name="workload.json"):
+        """Run the cost subcommand on one temp file and return (exit, stderr)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / name
+            if payload is not None:
+                path.write_text(json.dumps(payload), encoding="utf-8")
+            elif text is not None:
+                path.write_text(text, encoding="utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                code = self.e.main(["cost", "--workload", str(path)])
+        return code, err.getvalue()
+
+    def assert_refused(self, mention, **kwargs):
+        code, message = self.run_cost_cli(**kwargs)
+        self.assertEqual(code, 2, message)
+        self.assertTrue(message.startswith("error: "), message)
+        self.assertIn(mention, message)
+
+    def test_workload_without_input_tokens_is_refused(self):
+        self.assert_refused(
+            "input_tokens",
+            payload={"output_tokens": 10, "prices": {"output_per_mtok": 1.0}},
+        )
+
+    def test_workload_without_output_tokens_is_refused(self):
+        self.assert_refused(
+            "output_tokens",
+            payload={"input_tokens": {"uncached": 10}, "prices": {"input_per_mtok": 1.0}},
+        )
+
+    def test_workload_without_prices_is_refused(self):
+        self.assert_refused(
+            "prices",
+            payload={"input_tokens": {"uncached": 10}, "output_tokens": 10},
+        )
+
+    def test_missing_keys_are_named_together(self):
+        code, message = self.run_cost_cli(payload={})
+        self.assertEqual(code, 2, message)
+        for key in ("input_tokens", "output_tokens", "prices"):
+            self.assertIn(key, message)
+
+    def test_batch_shaped_workload_is_refused_not_iterated(self):
+        code, message = self.run_cost_cli(
+            payload=[
+                {"input_tokens": {"uncached": 10}, "output_tokens": 10, "prices": {"input_per_mtok": 1.0}},
+                {"input_tokens": {"uncached": 20}, "output_tokens": 10, "prices": {"input_per_mtok": 1.0}},
+            ]
+        )
+        self.assertEqual(code, 2, message)
+        self.assertIn("object", message)
+        self.assertIn("batch", message)
+
+    def test_non_object_prices_are_refused(self):
+        self.assert_refused(
+            "prices",
+            payload={"input_tokens": {"uncached": 10}, "output_tokens": 10, "prices": [1.0]},
+        )
+
+    def test_unreadable_workload_file_is_refused(self):
+        code, message = self.run_cost_cli(name="absent-workload.json")
+        self.assertEqual(code, 2, message)
+        self.assertTrue(message.startswith("error: "), message)
+        self.assertIn("workload", message)
+
+    def test_malformed_workload_json_is_refused(self):
+        self.assert_refused("JSON", text="{not json")
+
+    def test_compute_cost_refuses_non_object_prices(self):
+        with self.assertRaises(self.e.EconomicsError):
+            self.e.compute_cost(
+                input_tokens={"uncached": 10},
+                output_tokens=10,
+                prices=[1.0],
+            )
+
+    def test_required_fields_alone_still_price_a_task(self):
+        """Validation must not demand optional keys or the cache split."""
+        code, message = self.run_cost_cli(
+            payload={"input_tokens": {"uncached": 1000}, "output_tokens": 500,
+                     "prices": {"input_per_mtok": 1.0, "output_per_mtok": 2.0}},
+        )
+        self.assertEqual(code, 0, message)
+        self.assertEqual(message, "")
 
 
 if __name__ == "__main__":

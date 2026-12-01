@@ -63,7 +63,7 @@ Required members:
 - `confidence` — low, medium, high;
 - `scope` — the identities the value belongs to (see below);
 - optional `verified` and `verified_method` — when and how the value was last re-checked and found unchanged;
-- optional `benchmark` — for `quality_benchmark` only: the full structured identity;
+- `benchmark` — required for `quality_benchmark`: the full structured identity; a quality record without it is invalid and neither comparable nor rankable (migration quarantines the same shape);
 - optional `expires` for a hard end date (promotions, deprecations);
 - optional `provenance` — append-only events (`recorded`, `reverified`, `superseded`, `conflict_opened`, `conflict_resolved`, `imported`).
 

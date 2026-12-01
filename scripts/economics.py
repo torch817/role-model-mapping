@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 
 PRICE_DENOMINATORS = {"per_mtok": 1_000_000, "per_1k": 1_000, "per_token": 1}
@@ -47,13 +48,48 @@ def _non_negative_int(value, where):
     return value
 
 
+def _finite_number(value, where):
+    """Coerce a numeric amount to float, refusing anything that is not finite.
+
+    ``nan`` and ``inf`` compare false against every bound, so a ``< 0`` test
+    alone lets them through and the CLI emits JSON that no RFC-compliant parser
+    accepts. Bools are refused because ``bool`` is an ``int`` subclass.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise EconomicsError(f"{where}: expected a finite number; got {value!r}")
+    try:
+        number = float(value)
+    except OverflowError:
+        raise EconomicsError(f"{where}: {value!r} is too large to represent as a finite number") from None
+    if not math.isfinite(number):
+        raise EconomicsError(f"{where}: expected a finite number; got {value!r}")
+    return number
+
+
+def _finite_result(value, where):
+    """Every computed amount must stay finite; overflow is refused, not rounded."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise EconomicsError(f"{where}: the inputs are too large to compute a finite amount; got {value!r}")
+    return value
+
+
+def _amount(tokens, unit_price, denominator, where):
+    """tokens * unit_price / denominator, refusing overflow instead of returning inf."""
+    try:
+        amount = (float(tokens) * unit_price) / denominator
+    except OverflowError:
+        raise EconomicsError(f"{where}: token count {tokens!r} is too large to price") from None
+    return _finite_result(amount, where)
+
+
 def _price(prices, key):
     if key not in prices:
         raise EconomicsError(f"prices: missing {key!r} for a token category that is in use")
     value = prices[key]
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+    price = _finite_number(value, f"prices[{key!r}]")
+    if price < 0:
         raise EconomicsError(f"prices[{key!r}]: expected a non-negative number; got {value!r}")
-    return float(value)
+    return price
 
 
 def compute_cost(
@@ -75,6 +111,8 @@ def compute_cost(
         raise EconomicsError(f"price_unit: expected one of {', '.join(PRICE_DENOMINATORS)}; got {price_unit!r}")
     if not isinstance(input_tokens, dict):
         raise EconomicsError("input_tokens: expected an object with uncached, cache_read and cache_write")
+    if not isinstance(prices, dict):
+        raise EconomicsError(f"prices: expected an object of per-unit prices; got {prices!r}")
     unknown = set(input_tokens) - set(INPUT_CATEGORIES)
     if unknown:
         raise EconomicsError(
@@ -97,19 +135,22 @@ def compute_cost(
     for category in INPUT_CATEGORIES:
         tokens = _non_negative_int(input_tokens.get(category, 0), f"input_tokens.{category}")
         if tokens:
-            components["uncached_input" if category == "uncached" else category] = (
-                tokens * _price(prices, REQUIRED_PRICES[category]) / denominator
+            components["uncached_input" if category == "uncached" else category] = _amount(
+                tokens, _price(prices, REQUIRED_PRICES[category]), denominator, f"input_tokens.{category}"
             )
 
     output = _non_negative_int(output_tokens, "output_tokens")
     if output:
-        components["output"] = output * _price(prices, "output_per_mtok") / denominator
+        components["output"] = _amount(output, _price(prices, "output_per_mtok"), denominator, "output_tokens")
     if reasoning_billing == "separate":
-        components["reasoning"] = _non_negative_int(reasoning_tokens, "reasoning_tokens") * _price(
-            prices, "reasoning_per_mtok"
-        ) / denominator
+        components["reasoning"] = _amount(
+            _non_negative_int(reasoning_tokens, "reasoning_tokens"),
+            _price(prices, "reasoning_per_mtok"),
+            denominator,
+            "reasoning_tokens",
+        )
 
-    total = sum(components.values())
+    total = _finite_result(sum(components.values()), "total")
     return {
         "currency": currency,
         "price_unit": price_unit,
@@ -128,17 +169,18 @@ def expected_cost(per_attempt_cost, success_probability, max_attempts):
     """
     if isinstance(per_attempt_cost, bool) or not isinstance(per_attempt_cost, (int, float)) or per_attempt_cost < 0:
         raise EconomicsError(f"per_attempt_cost: expected a non-negative money amount; got {per_attempt_cost!r}")
+    per_attempt_cost = _finite_number(per_attempt_cost, "per_attempt_cost")
     if isinstance(success_probability, bool) or not isinstance(success_probability, (int, float)) or not 0 <= success_probability <= 1:
         raise EconomicsError(f"success_probability: expected a number in [0, 1]; got {success_probability!r}")
     if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts < 1:
         raise EconomicsError(f"max_attempts: expected a positive integer; got {max_attempts!r}")
     if success_probability == 0:
-        expected_attempts = float(max_attempts)
+        expected_attempts = _finite_number(max_attempts, "max_attempts")
     else:
         expected_attempts = (1 - (1 - success_probability) ** max_attempts) / success_probability
     return {
-        "expected_attempts": round(expected_attempts, 10),
-        "expected_cost": round(per_attempt_cost * expected_attempts, 10),
+        "expected_attempts": round(_finite_result(expected_attempts, "expected_attempts"), 10),
+        "expected_cost": round(_finite_result(per_attempt_cost * expected_attempts, "expected_cost"), 10),
         "assumption": "each retry re-sends the full prompt at the same per-attempt price",
     }
 
@@ -183,8 +225,38 @@ def effective_success(first_attempt_success, attempts):
     return round(1 - (1 - value) ** attempts, 10)
 
 
+def _validate_workload(workload):
+    """Check the cost workload envelope before any field is read.
+
+    One file describes one attempt. A JSON array (a batch of tasks) or any other
+    non-object is refused here rather than indexed with a string key.
+    """
+    if not isinstance(workload, dict):
+        if isinstance(workload, list):
+            got = "a JSON array (a batch of tasks); price one task per file"
+        else:
+            got = type(workload).__name__
+        raise EconomicsError(
+            f"workload: expected a JSON object with input_tokens, output_tokens and prices; got {got}"
+        )
+    missing = [key for key in ("input_tokens", "output_tokens", "prices") if key not in workload]
+    if missing:
+        raise EconomicsError(f"workload: missing required key(s): {', '.join(missing)}")
+    for key in ("input_tokens", "prices"):
+        if not isinstance(workload[key], dict):
+            raise EconomicsError(f"workload.{key}: expected an object; got {workload[key]!r}")
+    return workload
+
+
 def _cli_cost(args):
-    workload = json.loads(open(args.workload, encoding="utf-8").read())
+    try:
+        with open(args.workload, encoding="utf-8") as handle:
+            workload = json.loads(handle.read())
+    except OSError as exc:
+        raise EconomicsError(f"workload: cannot read {args.workload}: {exc.strerror or exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise EconomicsError(f"workload: {args.workload} is not valid JSON: {exc}") from exc
+    workload = _validate_workload(workload)
     cost = compute_cost(
         input_tokens=workload["input_tokens"],
         output_tokens=workload["output_tokens"],
@@ -201,7 +273,7 @@ def _cli_cost(args):
             workload["success_probability"],
             workload.get("max_attempts", 1),
         )
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0
 
 
@@ -215,7 +287,7 @@ def _cli_success(args):
         result = {"model": "independent", "assumption": "role outcomes are independent (state it, never assume it)", "success": value}
     else:
         result = {"model": "bounds", "bounds": frechet_bounds(probabilities)}
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0
 
 

@@ -384,7 +384,14 @@ def _check_field(errors, warnings, where, field_id, field, model, route):
         )
 
     benchmark = field.get("benchmark")
-    if benchmark is not None:
+    if benchmark is None:
+        if cls == "quality_benchmark":
+            errors.append(
+                f"{where}.benchmark: required structured identity "
+                f"({', '.join(BENCHMARK_KEYS)}); a quality value without one cannot be "
+                "compared or ranked, and migration quarantines the same shape"
+            )
+    else:
         _check_benchmark(errors, where, benchmark, cls)
     if field.get("benchmark_identity_note") is not None and not _is_str(field.get("benchmark_identity_note"), 8):
         errors.append(f"{where}.benchmark_identity_note: expected a sentence explaining a partial identity")
@@ -629,12 +636,13 @@ def _policy(store, override):
             unknown = set(spec) - POLICY_KEYS
             if unknown:
                 raise StoreError(f"freshness policy for {cls!r} has unknown keys {sorted(unknown)}")
-            max_age = spec.get("max_age_days", None)
-            if max_age is not None and not ((_is_int(max_age) and max_age >= 0) or max_age == UNLIMITED):
-                raise StoreError(
-                    f"freshness policy for {cls!r}: max_age_days must be a non-negative integer day count "
-                    f"or {UNLIMITED!r}; got {max_age!r}"
-                )
+            if "max_age_days" in spec:
+                max_age = spec["max_age_days"]
+                if not ((_is_int(max_age) and max_age >= 0) or max_age == UNLIMITED):
+                    raise StoreError(
+                        f"freshness policy for {cls!r}: max_age_days must be a non-negative integer day count "
+                        f"or {UNLIMITED!r}; got {max_age!r}"
+                    )
             if "pinned_ok" in spec and not isinstance(spec["pinned_ok"], bool):
                 raise StoreError(f"freshness policy for {cls!r}: pinned_ok must be boolean; got {spec['pinned_ok']!r}")
             policy[cls].update(spec)
@@ -709,8 +717,10 @@ def _comparability(entries):
         if entry.get("class") != "quality_benchmark":
             continue
         # A missing value has no identity to compare; the refresh bucket already
-        # reports it, and treating it as a mismatch would invent a difference.
-        if entry.get("value") is None or not entry.get("benchmark"):
+        # reports it. A present value with no structured identity is not a
+        # silent skip: it is an unknown identity, so it stays visible and can
+        # never be rank-eligible.
+        if entry.get("value") is None:
             continue
         grouped.setdefault(entry["field"], []).append(entry)
 
@@ -1141,8 +1151,57 @@ _CHRONOLOGY_WARNINGS = {
 }
 
 
+LEDGER_PLAN_KEYS = ("as_of", "offline", "planned_network_needed", "refresh", "roles", "summary")
+LEDGER_PLAN_COUNTS = ("reuse", "refresh", "hold", "conflicts")
+
+
+def _check_plan_shape(errors, plan):
+    """Validate the plan fields the ledger records, so a bad file is a StoreError.
+
+    A plan is untrusted input: it may be a store, a list, or a hand-edited file.
+    Every field read by ``ledger_entry`` is checked here, so a malformed plan
+    fails once with a readable message instead of a KeyError part-way through.
+    """
+    if not isinstance(plan, dict):
+        errors.append(f"plan: expected a JSON object; got {type(plan).__name__}")
+        return
+    if plan.get("schema") != SCHEMA_PLAN:
+        errors.append(f"plan.schema: expected {SCHEMA_PLAN!r}; got {plan.get('schema')!r}")
+    for key in LEDGER_PLAN_KEYS:
+        if key not in plan:
+            errors.append(f"plan.{key}: required key is missing")
+    if "as_of" in plan and not _is_str(plan["as_of"]):
+        errors.append(f"plan.as_of: expected a non-empty string; got {plan['as_of']!r}")
+    for key in ("offline", "planned_network_needed"):
+        if key in plan and not isinstance(plan[key], bool):
+            errors.append(f"plan.{key}: expected a boolean; got {plan[key]!r}")
+    if "refresh" in plan:
+        refresh = plan["refresh"]
+        if not isinstance(refresh, list):
+            errors.append(f"plan.refresh: expected a list of entries; got {type(refresh).__name__}")
+        elif any(not isinstance(item, dict) or not _is_str(item.get("entry_id")) for item in refresh):
+            errors.append("plan.refresh: every entry must be an object with a non-empty entry_id")
+    if "roles" in plan:
+        roles = plan["roles"]
+        if not isinstance(roles, list) or any(not _is_str(role) for role in roles):
+            errors.append("plan.roles: expected a list of role id strings")
+    if "summary" in plan:
+        summary = plan["summary"]
+        if not isinstance(summary, dict):
+            errors.append(f"plan.summary: expected an object of counts; got {type(summary).__name__}")
+        else:
+            for key in LEDGER_PLAN_COUNTS:
+                value = summary.get(key)
+                if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                    errors.append(f"plan.summary.{key}: expected a non-negative integer; got {value!r}")
+
+
 def ledger_entry(plan, run_id, note="", receipt=None, provenance=None):
     """One append-only line describing what a run planned and what it observed."""
+    shape_errors = []
+    _check_plan_shape(shape_errors, plan)
+    if shape_errors:
+        raise StoreError("invalid plan:\n  " + "\n  ".join(shape_errors))
     summary = plan["summary"]
     if receipt is not None:
         errors = validate_receipt(receipt)
@@ -1236,22 +1295,37 @@ def ledger_entry(plan, run_id, note="", receipt=None, provenance=None):
 
 
 def append_ledger(path, entry):
-    """Append entry to a JSONL ledger; refuse a duplicate run id."""
+    """Append entry to a JSONL ledger; refuse a duplicate run id.
+
+    The entry is serialized before the file is opened, so a bad entry cannot
+    create or truncate the ledger. IO failures surface as StoreError.
+    """
     path = Path(path)
     existing = set()
     if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise StoreError(f"{path}: cannot read the existing ledger: {exc}") from None
+        for line in text.splitlines():
             line = line.strip()
             if not line:
                 continue
             try:
-                existing.add(json.loads(line).get("run"))
+                record = json.loads(line)
             except json.JSONDecodeError:
                 raise StoreError(f"{path}: existing ledger line is not valid JSON") from None
+            if not isinstance(record, dict):
+                raise StoreError(f"{path}: existing ledger line is not a JSON object")
+            existing.add(record.get("run"))
     if entry["run"] in existing:
         raise StoreError(f"ledger already has a run named {entry['run']!r}; choose a new run id")
-    with path.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n")
+    line = json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n"
+    try:
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(line)
+    except OSError as exc:
+        raise StoreError(f"{path}: cannot append the ledger entry: {exc.strerror or exc}") from None
 
 
 # --------------------------------------------------------------------------
@@ -1459,6 +1533,10 @@ def _load_json(path):
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except FileNotFoundError:
         raise StoreError(f"file not found: {path}") from None
+    except OSError as exc:
+        raise StoreError(f"{path}: cannot read file: {exc.strerror or exc}") from None
+    except UnicodeDecodeError as exc:
+        raise StoreError(f"{path}: not UTF-8 text: {exc}") from None
     except json.JSONDecodeError as exc:
         raise StoreError(f"{path}: invalid JSON: {exc}") from None
 
@@ -1511,7 +1589,11 @@ def main(argv=None):
 
         if args.command == "migrate":
             migrated = migrate_store(_load_json(args.store), args.at)
-            Path(args.out).write_text(json.dumps(migrated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            text = json.dumps(migrated, indent=2, ensure_ascii=False) + "\n"
+            try:
+                Path(args.out).write_text(text, encoding="utf-8")
+            except OSError as exc:
+                raise StoreError(f"{args.out}: cannot write the migrated store: {exc.strerror or exc}") from None
             log = migrated["migrations"][-1]
             print(
                 f"migrated: models={log['models']} routes={log['routes']} records_moved={log['records_moved']} "
