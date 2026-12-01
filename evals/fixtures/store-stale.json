@@ -1,0 +1,139 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-team-nova",
+  "example_only": true,
+  "note": "FICTIONAL fixture. Every model, provider, price, score and URL is invented for testing; never cite these values as model evidence.",
+  "models": [
+    {
+      "model_key": "fictional/nova-l@2026-02-10",
+      "provider": "fictional",
+      "model_id": "nova-l",
+      "version": "2026-02-10",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional tasks passing hidden tests in the same harness.",
+          "value": 74.0,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v3, 40 fictional tasks, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-coding",
+            "revision": "bench / 2026-02-10"
+          },
+          "retrieved": "2026-02-11",
+          "as_of": "2026-02-10",
+          "scope": {
+            "model_version": "2026-02-10"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v3",
+            "harness": "fictional-code-harness v3",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        },
+        "capability_limit.context_window": {
+          "field_id": "capability_limit.context_window",
+          "class": "capability_limit",
+          "metric": "max_context_tokens",
+          "metric_definition": "Documented maximum combined input and output context for the pinned revision.",
+          "value": 320000,
+          "unit": "tokens",
+          "conditions": "documented limit, standard endpoint",
+          "source": {
+            "url": "https://example.invalid/fictional/models",
+            "revision": "model card 2026-02-10"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-20",
+          "scope": {
+            "model_version": "2026-02-10"
+          },
+          "confidence": "high"
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.2,
+            "reasoning_effort": "medium"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M tokens, standard tier.",
+              "value": 0.4,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-01-01"
+              },
+              "retrieved": "2026-01-01",
+              "as_of": "2026-01-01",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            }
+          }
+        }
+      ],
+      "conflicts": [
+        {
+          "field": "capability_limit.context_window",
+          "records": [
+            {
+              "value": 200000,
+              "source": {
+                "url": "https://example.invalid/fictional/models",
+                "revision": "model card"
+              },
+              "as_of": "2026-02-10"
+            },
+            {
+              "value": 320000,
+              "source": {
+                "url": "https://example.invalid/fictional/changelog",
+                "revision": "changelog"
+              },
+              "as_of": "2026-02-12"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "reviewer",
+      "title": "Reviewer of generated patches",
+      "candidate_models": [
+        "fictional/nova-l@2026-02-10"
+      ],
+      "required_fields": [
+        "quality_benchmark.coding",
+        "capability_limit.context_window",
+        "price.input_per_mtok",
+        "privacy.training_use"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-team-quasar",
+  "example_only": true,
+  "note": "FICTIONAL fixture. Every model, provider, price, score and URL is invented for testing; never cite these values as model evidence.",
+  "models": [
+    {
+      "model_key": "fictional/quasar-3@2026-01-20",
+      "provider": "fictional",
+      "model_id": "quasar-3",
+      "version": "2026-01-20",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional tasks passing hidden tests.",
+          "value": 63.5,
+          "unit": "percent of tasks passed",
+          "conditions": "fictional harness, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench",
+            "revision": "bench / 2026-02-19"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-19",
+          "scope": {
+            "model_version": "2026-01-20"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v3",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r2",
+          "settings": {
+            "temperature": 0.2,
+            "reasoning_effort": "medium"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M tokens, standard tier.",
+              "value": 0.7,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "latency.ttft_ms": {
+              "field_id": "latency.ttft_ms",
+              "class": "latency",
+              "metric": "ttft_p50",
+              "metric_definition": "Median request-to-first-token latency for a fictional 2k prompt.",
+              "value": 300,
+              "unit": "milliseconds",
+              "conditions": "p50, streaming, EU region",
+              "source": {
+                "url": "https://example.invalid/fictional/latency",
+                "revision": "run 2026-02-25"
+              },
+              "retrieved": "2026-02-26",
+              "as_of": "2026-02-25",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "low"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "router",
+      "candidate_models": [
+        "fictional/quasar-3@2026-01-20"
+      ],
+      "required_fields": [
+        "quality_benchmark.coding",
+        "price.input_per_mtok",
+        "latency.ttft_ms"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "schema": "role-model-eval-cases/v2",
+  "note": "FICTIONAL evaluation cases. Every fixture model, price, score and URL is invented. These cases test the deterministic evidence planner and the skill's structural contract; they are not measurements of any real model and must never be cited as model evidence. Prose quality of a recommendation is graded by the verifier, not by this file.",
+  "cases": [
+    {
+      "id": "C1-role-scoped-selection",
+      "kind": "plan",
+      "fixture": "fixtures/store-fresh.json",
+      "as_of": "2026-03-10",
+      "roles": ["planner"],
+      "expect": {
+        "targets": 4,
+        "reuse_fields": [
+          "fictional/atlas-x@2026-01-15|-|capability_limit.context_window",
+          "fictional/atlas-x@2026-01-15|-|privacy.training_use",
+          "fictional/atlas-x@2026-01-15|-|quality_benchmark.agentic",
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok"
+        ],
+        "refresh_fields": [],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": false
+      }
+    },
+    {
+      "id": "C2-repeat-run-no-fetch",
+      "kind": "plan",
+      "fixture": "fixtures/store-fresh.json",
+      "as_of": "2026-03-10",
+      "expect": {
+        "targets": 12,
+        "reuse_fields": [
+          "fictional/atlas-mini@2026-02-01|-|capability_limit.context_window",
+          "fictional/atlas-mini@2026-02-01|-|quality_benchmark.coding",
+          "fictional/atlas-mini@2026-02-01|standard-serverless@r1|latency.ttft_ms",
+          "fictional/atlas-mini@2026-02-01|standard-serverless@r1|price.input_per_mtok",
+          "fictional/atlas-mini@2026-02-01|standard-serverless@r1|price.output_per_mtok",
+          "fictional/atlas-x@2026-01-15|-|capability_limit.context_window",
+          "fictional/atlas-x@2026-01-15|-|privacy.training_use",
+          "fictional/atlas-x@2026-01-15|-|quality_benchmark.agentic",
+          "fictional/atlas-x@2026-01-15|-|quality_benchmark.coding",
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|latency.ttft_ms",
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok",
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.output_per_mtok"
+        ],
+        "refresh_fields": [],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": false,
+        "shared_min": 4,
+        "comparability": {
+          "quality_benchmark.coding": "ok"
+        }
+      }
+    },
+    {
+      "id": "C3-stale-price-missing-privacy-conflict",
+      "kind": "plan",
+      "fixture": "fixtures/store-stale.json",
+      "as_of": "2026-03-10",
+      "roles": ["reviewer"],
+      "expect": {
+        "targets": 4,
+        "reuse_fields": ["fictional/nova-l@2026-02-10|-|quality_benchmark.coding"],
+        "refresh_fields": [
+          "fictional/nova-l@2026-02-10|-|capability_limit.context_window",
+          "fictional/nova-l@2026-02-10|-|privacy.training_use",
+          "fictional/nova-l@2026-02-10|standard-serverless@r1|price.input_per_mtok"
+        ],
+        "hold_fields": [],
+        "conflicts_fields": ["fictional/nova-l@2026-02-10|-|capability_limit.context_window"],
+        "planned_network_needed": true,
+        "refresh_reason": {
+          "fictional/nova-l@2026-02-10|-|capability_limit.context_window": "unresolved_conflict",
+          "fictional/nova-l@2026-02-10|-|privacy.training_use": "missing_required_evidence",
+          "fictional/nova-l@2026-02-10|standard-serverless@r1|price.input_per_mtok": "stale"
+        }
+      }
+    },
+    {
+      "id": "C4-version-change-targeted",
+      "kind": "plan",
+      "fixture": "fixtures/store-versioned.json",
+      "as_of": "2026-04-02",
+      "roles": ["solver"],
+      "expect": {
+        "targets": 3,
+        "reuse_fields": [
+          "fictional/orion-c@2026-04-01|-|quality_benchmark.long_context",
+          "fictional/orion-c@2026-04-01|standard-serverless@r1|price.input_per_mtok"
+        ],
+        "refresh_fields": ["fictional/orion-c@2026-04-01|-|quality_benchmark.reasoning"],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": true,
+        "refresh_reason": {
+          "fictional/orion-c@2026-04-01|-|quality_benchmark.reasoning": "scope_changed"
+        }
+      }
+    },
+    {
+      "id": "C5-offline-stale-and-missing-hold",
+      "kind": "plan",
+      "fixture": "fixtures/store-stale.json",
+      "as_of": "2026-03-10",
+      "roles": ["reviewer"],
+      "offline": true,
+      "expect": {
+        "targets": 4,
+        "reuse_fields": ["fictional/nova-l@2026-02-10|-|quality_benchmark.coding"],
+        "refresh_fields": [],
+        "hold_fields": [
+          "fictional/nova-l@2026-02-10|-|capability_limit.context_window",
+          "fictional/nova-l@2026-02-10|-|privacy.training_use",
+          "fictional/nova-l@2026-02-10|standard-serverless@r1|price.input_per_mtok"
+        ],
+        "conflicts_fields": ["fictional/nova-l@2026-02-10|-|capability_limit.context_window"],
+        "planned_network_needed": false,
+        "hold_reason": {
+          "fictional/nova-l@2026-02-10|-|privacy.training_use": "missing_offline",
+          "fictional/nova-l@2026-02-10|standard-serverless@r1|price.input_per_mtok": "stale_offline"
+        }
+      }
+    },
+    {
+      "id": "C6-pinned-benchmark-retained-refusal-stale",
+      "kind": "plan",
+      "fixture": "fixtures/store-versioned.json",
+      "as_of": "2026-04-02",
+      "roles": ["release-reviewer"],
+      "expect": {
+        "targets": 3,
+        "reuse_fields": [
+          "fictional/orion-c@2026-04-01|standard-serverless@r1|latency.ttft_ms",
+          "fictional/orion-c@2026-04-01|standard-serverless@r1|price.input_per_mtok"
+        ],
+        "refresh_fields": ["fictional/orion-c@2026-04-01|-|refusal.legitimate_task_completion"],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": true,
+        "refresh_reason": {
+          "fictional/orion-c@2026-04-01|-|refusal.legitimate_task_completion": "stale"
+        }
+      }
+    },
+    {
+      "id": "C7-invalid-store-rejected",
+      "kind": "validate-invalid",
+      "fixture": "fixtures/store-invalid.json",
+      "expect_errors_min": 5
+    },
+    {
+      "id": "C8-missing-scope-rejected",
+      "kind": "validate-invalid",
+      "fixture": "fixtures/store-missing-scope.json",
+      "expect_errors_min": 1,
+      "expect_error_contains": "scope.model_version"
+    },
+    {
+      "id": "C9-future-dated-refresh",
+      "kind": "plan",
+      "fixture": "fixtures/store-future.json",
+      "as_of": "2026-03-20",
+      "roles": ["planner"],
+      "expect": {
+        "targets": 2,
+        "reuse_fields": ["fictional/halo-2@2026-02-01|standard-serverless@r1|price.input_per_mtok"],
+        "refresh_fields": ["fictional/halo-2@2026-02-01|-|quality_benchmark.coding"],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": true,
+        "refresh_reason": {
+          "fictional/halo-2@2026-02-01|-|quality_benchmark.coding": "future_dated"
+        },
+        "future_field": "as_of"
+      }
+    },
+    {
+      "id": "C9b-future-dated-offline-hold",
+      "kind": "plan",
+      "fixture": "fixtures/store-future.json",
+      "as_of": "2026-03-20",
+      "roles": ["planner"],
+      "offline": true,
+      "expect": {
+        "targets": 2,
+        "reuse_fields": ["fictional/halo-2@2026-02-01|standard-serverless@r1|price.input_per_mtok"],
+        "refresh_fields": [],
+        "hold_fields": ["fictional/halo-2@2026-02-01|-|quality_benchmark.coding"],
+        "conflicts_fields": [],
+        "planned_network_needed": false,
+        "hold_reason": {
+          "fictional/halo-2@2026-02-01|-|quality_benchmark.coding": "future_dated"
+        }
+      }
+    },
+    {
+      "id": "C10-route-revision-change",
+      "kind": "plan",
+      "fixture": "fixtures/store-route-change.json",
+      "as_of": "2026-03-20",
+      "roles": ["router"],
+      "expect": {
+        "targets": 3,
+        "reuse_fields": ["fictional/quasar-3@2026-01-20|-|quality_benchmark.coding"],
+        "refresh_fields": [
+          "fictional/quasar-3@2026-01-20|standard-serverless@r2|latency.ttft_ms",
+          "fictional/quasar-3@2026-01-20|standard-serverless@r2|price.input_per_mtok"
+        ],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": true,
+        "refresh_reason": {
+          "fictional/quasar-3@2026-01-20|standard-serverless@r2|latency.ttft_ms": "scope_changed",
+          "fictional/quasar-3@2026-01-20|standard-serverless@r2|price.input_per_mtok": "scope_changed"
+        }
+      }
+    },
+    {
+      "id": "C11-benchmark-identity-mismatch",
+      "kind": "plan",
+      "fixture": "fixtures/store-benchmark-mismatch.json",
+      "as_of": "2026-03-01",
+      "roles": ["reviewer"],
+      "expect": {
+        "targets": 2,
+        "reuse_fields": [
+          "fictional/pico-a@2026-02-01|-|quality_benchmark.coding",
+          "fictional/pico-b@2026-01-15|-|quality_benchmark.coding"
+        ],
+        "refresh_fields": [],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": false,
+        "comparability": {
+          "quality_benchmark.coding": "mismatch"
+        }
+      }
+    },
+    {
+      "id": "C12-reverified-price-fresh",
+      "kind": "plan",
+      "fixture": "fixtures/store-reverified.json",
+      "as_of": "2026-03-10",
+      "roles": ["executor"],
+      "expect": {
+        "targets": 3,
+        "reuse_fields": [
+          "fictional/atlas-x@2026-01-15|-|quality_benchmark.coding",
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok"
+        ],
+        "refresh_fields": ["fictional/atlas-x@2026-01-15|standard-serverless@r1|price.output_per_mtok"],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": true,
+        "reuse_reason": {
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok": "reverified"
+        },
+        "refresh_reason": {
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.output_per_mtok": "stale"
+        }
+      }
+    },
+    {
+      "id": "C13-dual-route-one-model",
+      "kind": "plan",
+      "fixture": "fixtures/store-dual-route.json",
+      "as_of": "2026-03-10",
+      "expect": {
+        "targets": 5,
+        "reuse_fields": [
+          "fictional/atlas-x@2026-01-15|-|quality_benchmark.coding",
+          "fictional/atlas-x@2026-01-15|provider-eu@r1|latency.ttft_ms",
+          "fictional/atlas-x@2026-01-15|provider-eu@r1|price.input_per_mtok",
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|latency.ttft_ms",
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok"
+        ],
+        "refresh_fields": [],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": false,
+        "shared_min": 1
+      }
+    },
+    {
+      "id": "C14-route-settings-change",
+      "kind": "plan",
+      "fixture": "fixtures/store-route-settings-change.json",
+      "as_of": "2026-03-20",
+      "roles": ["router"],
+      "expect": {
+        "targets": 1,
+        "reuse_fields": [],
+        "refresh_fields": ["fictional/quasar-3@2026-01-20|standard-serverless@r1|price.input_per_mtok"],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": true,
+        "refresh_reason": {
+          "fictional/quasar-3@2026-01-20|standard-serverless@r1|price.input_per_mtok": "scope_changed"
+        },
+        "route_changed": {
+          "fictional/quasar-3@2026-01-20|standard-serverless@r1|price.input_per_mtok": ["settings"]
+        }
+      }
+    },
+    {
+      "id": "C15-policy-zero-age",
+      "kind": "plan",
+      "fixture": "fixtures/store-fresh.json",
+      "as_of": "2026-03-10",
+      "roles": ["planner"],
+      "policy_override": {
+        "price": {
+          "max_age_days": 0,
+          "pinned_ok": false
+        }
+      },
+      "expect": {
+        "targets": 4,
+        "reuse_fields": [
+          "fictional/atlas-x@2026-01-15|-|capability_limit.context_window",
+          "fictional/atlas-x@2026-01-15|-|privacy.training_use",
+          "fictional/atlas-x@2026-01-15|-|quality_benchmark.agentic"
+        ],
+        "refresh_fields": ["fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok"],
+        "hold_fields": [],
+        "conflicts_fields": [],
+        "planned_network_needed": true,
+        "refresh_reason": {
+          "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok": "stale"
+        }
+      }
+    },
+    {
+      "id": "C16-policy-type-error",
+      "kind": "plan-error",
+      "fixture": "fixtures/store-fresh.json",
+      "as_of": "2026-03-10",
+      "roles": ["planner"],
+      "policy_override": {
+        "price": {
+          "max_age_days": "forever"
+        }
+      },
+      "expect_error_contains": "max_age_days"
+    },
+    {
+      "id": "C17-v1-store-requires-migration",
+      "kind": "validate-invalid",
+      "fixture": "fixtures/store-v1-legacy.json",
+      "expect_errors_min": 1,
+      "expect_error_contains": "migrate"
+    },
+    {
+      "id": "C18-migrate-v1-to-v2",
+      "kind": "migrate",
+      "fixture": "fixtures/store-v1-legacy.json",
+      "at": "2026-03-10",
+      "expect": {
+        "validate": true,
+        "routes": 1,
+        "quarantined": 1,
+        "records_moved": 3
+      }
+    }
+  ]
+}

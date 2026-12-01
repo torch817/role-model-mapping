@@ -1,0 +1,141 @@
+{
+  "name": "scenario-retroactive-plan",
+  "example_only": true,
+  "note": "Fictional, platform-neutral scenario. No real model, route, price or date.",
+  "as_of": "2026-03-10",
+  "provenance": {
+    "generated_at": "2026-03-10T15:52:00Z",
+    "generated_by": "planner-step"
+  },
+  "store": {
+    "schema": "role-model-evidence-store/v2",
+    "store_id": "fictional-governance-scenario",
+    "example_only": true,
+    "models": [
+      {
+        "model_key": "fictional/atlas-x@2026-01-15",
+        "provider": "fictional",
+        "model_id": "atlas-x",
+        "version": "2026-01-15",
+        "fields": {
+          "quality_benchmark.coding": {
+            "field_id": "quality_benchmark.coding",
+            "class": "quality_benchmark",
+            "metric": "coding_task_pass_rate",
+            "metric_definition": "Share of fictional patch tasks passing hidden tests under one harness.",
+            "value": 66.1,
+            "unit": "percent of tasks passed",
+            "conditions": "fictional harness v3, split test, 40 tasks, single attempt",
+            "source": {
+              "url": "https://example.invalid/fictional/bench-coding-v3",
+              "revision": "bench-coding-v3 / 2026-02-19"
+            },
+            "retrieved": "2026-03-01",
+            "as_of": "2026-02-19",
+            "scope": {
+              "model_version": "2026-01-15"
+            },
+            "confidence": "medium",
+            "benchmark": {
+              "name": "fictional-patch-pass",
+              "version": "v2",
+              "harness": "fictional-code-harness v3",
+              "split": "test",
+              "settings": "public_effort=max;cohort=frontier-2026-03;prompt=default",
+              "denominator": "tasks attempted",
+              "n": 40
+            }
+          }
+        },
+        "routes": [
+          {
+            "route_id": "standard-serverless",
+            "revision": "r1",
+            "settings": {
+              "temperature": 0.2,
+              "reasoning_effort": "high"
+            },
+            "fields": {
+              "price.input_per_mtok": {
+                "field_id": "price.input_per_mtok",
+                "class": "price",
+                "metric": "list_price_input",
+                "metric_definition": "Published list price per 1M uncached input tokens, standard tier.",
+                "value": 0.9,
+                "unit": "USD per 1M input tokens",
+                "conditions": "standard tier, no cache, no batch discount",
+                "source": {
+                  "url": "https://example.invalid/fictional/pricing",
+                  "revision": "pricing page 2025-12-01"
+                },
+                "retrieved": "2025-12-01",
+                "as_of": "2025-12-01",
+                "scope": {
+                  "route": {
+                    "route_id": "standard-serverless",
+                    "revision": "r1",
+                    "settings": {
+                      "temperature": 0.2,
+                      "reasoning_effort": "high"
+                    }
+                  }
+                },
+                "confidence": "high"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "role_id": "executor",
+        "title": "Patch executor working from a planner handoff",
+        "candidate_models": [
+          "fictional/atlas-x@2026-01-15"
+        ],
+        "routes": {
+          "fictional/atlas-x@2026-01-15": [
+            "standard-serverless@r1"
+          ]
+        },
+        "required_fields": [
+          "quality_benchmark.coding",
+          "price.input_per_mtok"
+        ]
+      }
+    ]
+  },
+  "receipt": {
+    "schema": "role-model-collection-receipt/v1",
+    "observed_at": "2026-03-10T14:10:00Z",
+    "network_calls": 1,
+    "method": "agent fetched the named fictional pages",
+    "fields": [
+      "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok"
+    ],
+    "started_at": "2026-03-10T14:00:00Z"
+  },
+  "expect": {
+    "refresh_fields": [
+      "fictional/atlas-x@2026-01-15|standard-serverless@r1|price.input_per_mtok"
+    ],
+    "reuse_fields": [
+      "fictional/atlas-x@2026-01-15|-|quality_benchmark.coding"
+    ],
+    "planned_network_needed": true,
+    "chronology": "collection_before_plan",
+    "plan_compliance": "violated",
+    "violation_codes": [
+      "collection_before_plan"
+    ],
+    "unknown_receipt": {
+      "observed_at": "2026-03-10",
+      "chronology": "unknown",
+      "plan_compliance": "unknown",
+      "warning_codes": [
+        "chronology_unknown"
+      ]
+    }
+  }
+}

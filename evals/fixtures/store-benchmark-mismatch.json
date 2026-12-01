@@ -1,0 +1,94 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-team-pico",
+  "example_only": true,
+  "note": "FICTIONAL fixture. Every model, provider, price, score and URL is invented for testing; never cite these values as model evidence.",
+  "models": [
+    {
+      "model_key": "fictional/pico-a@2026-02-01",
+      "provider": "fictional",
+      "model_id": "pico-a",
+      "version": "2026-02-01",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional tasks passing hidden tests.",
+          "value": 70.0,
+          "unit": "percent of tasks passed",
+          "conditions": "fictional harness, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench",
+            "revision": "bench / 2026-02-01"
+          },
+          "retrieved": "2026-02-02",
+          "as_of": "2026-02-01",
+          "scope": {
+            "model_version": "2026-02-01"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v3",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        }
+      },
+      "routes": []
+    },
+    {
+      "model_key": "fictional/pico-b@2026-01-15",
+      "provider": "fictional",
+      "model_id": "pico-b",
+      "version": "2026-01-15",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional tasks passing hidden tests.",
+          "value": 68.0,
+          "unit": "percent of tasks passed",
+          "conditions": "fictional harness, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench",
+            "revision": "bench / 2026-01-15"
+          },
+          "retrieved": "2026-01-16",
+          "as_of": "2026-01-15",
+          "scope": {
+            "model_version": "2026-01-15"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v4",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        }
+      },
+      "routes": []
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "reviewer",
+      "candidate_models": [
+        "fictional/pico-a@2026-02-01",
+        "fictional/pico-b@2026-01-15"
+      ],
+      "required_fields": [
+        "quality_benchmark.coding"
+      ]
+    }
+  ]
+}

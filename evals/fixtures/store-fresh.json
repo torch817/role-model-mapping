@@ -1,0 +1,386 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-team-atlas",
+  "example_only": true,
+  "note": "FICTIONAL fixture. Every model, provider, price, score and URL is invented for testing; never cite these values as model evidence.",
+  "models": [
+    {
+      "model_key": "fictional/atlas-x@2026-01-15",
+      "provider": "fictional",
+      "model_id": "atlas-x",
+      "version": "2026-01-15",
+      "fields": {
+        "quality_benchmark.agentic": {
+          "field_id": "quality_benchmark.agentic",
+          "class": "quality_benchmark",
+          "metric": "agentic_task_pass_rate",
+          "metric_definition": "Share of fictional multi-step tool tasks completed and accepted, same harness v2, 3 runs.",
+          "value": 71.4,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v2, 50 fictional tasks, temperature 0.2, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-agentic",
+            "revision": "bench / 2026-02-19"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-19",
+          "scope": {
+            "model_version": "2026-01-15"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-tool-loop",
+            "version": "v2",
+            "harness": "fictional-agent-harness v2",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 120
+          }
+        },
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional tasks passing hidden tests in the same harness.",
+          "value": 66.1,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v3, 40 fictional tasks, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-coding",
+            "revision": "bench / 2026-02-19"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-19",
+          "scope": {
+            "model_version": "2026-01-15"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v3",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        },
+        "capability_limit.context_window": {
+          "field_id": "capability_limit.context_window",
+          "class": "capability_limit",
+          "metric": "max_context_tokens",
+          "metric_definition": "Documented maximum combined input and output context for the pinned revision.",
+          "value": 200000,
+          "unit": "tokens",
+          "conditions": "documented limit, standard endpoint",
+          "source": {
+            "url": "https://example.invalid/fictional/models",
+            "revision": "model card 2026-01-15"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-20",
+          "scope": {
+            "model_version": "2026-01-15"
+          },
+          "confidence": "high"
+        },
+        "privacy.training_use": {
+          "field_id": "privacy.training_use",
+          "class": "privacy",
+          "metric": "training_use_policy",
+          "metric_definition": "Whether API content may be used for training and how to opt out, per provider policy.",
+          "value": "not used for training by default; opt-out form available",
+          "unit": "policy statement",
+          "conditions": "paid API tier, fictional region EU",
+          "source": {
+            "url": "https://example.invalid/fictional/privacy",
+            "revision": "policy 2026-03-01"
+          },
+          "retrieved": "2026-03-01",
+          "as_of": "2026-03-01",
+          "scope": {
+            "provider": "fictional"
+          },
+          "confidence": "medium"
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.2,
+            "reasoning_effort": "medium"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M tokens, standard tier.",
+              "value": 0.9,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "price.output_per_mtok": {
+              "field_id": "price.output_per_mtok",
+              "class": "price",
+              "metric": "list_price_output",
+              "metric_definition": "Published list price per 1M output tokens, reasoning billed as output.",
+              "value": 3.6,
+              "unit": "USD per 1M output tokens",
+              "conditions": "standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "latency.ttft_ms": {
+              "field_id": "latency.ttft_ms",
+              "class": "latency",
+              "metric": "ttft_p50",
+              "metric_definition": "Median time from request send to first streamed token, 2k-token prompt, same region.",
+              "value": 480,
+              "unit": "milliseconds",
+              "conditions": "p50, streaming, 2k input tokens, EU region, off-peak",
+              "source": {
+                "url": "https://example.invalid/fictional/latency-report",
+                "revision": "2026-02-25 run"
+              },
+              "retrieved": "2026-02-26",
+              "as_of": "2026-02-25",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "low"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model_key": "fictional/atlas-mini@2026-02-01",
+      "provider": "fictional",
+      "model_id": "atlas-mini",
+      "version": "2026-02-01",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional tasks passing hidden tests in the same harness.",
+          "value": 58.2,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v3, 40 fictional tasks, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-coding",
+            "revision": "bench / 2026-02-18"
+          },
+          "retrieved": "2026-02-19",
+          "as_of": "2026-02-18",
+          "scope": {
+            "model_version": "2026-02-01"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v3",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        },
+        "capability_limit.context_window": {
+          "field_id": "capability_limit.context_window",
+          "class": "capability_limit",
+          "metric": "max_context_tokens",
+          "metric_definition": "Documented maximum combined input and output context for the pinned revision.",
+          "value": 128000,
+          "unit": "tokens",
+          "conditions": "documented limit, standard endpoint",
+          "source": {
+            "url": "https://example.invalid/fictional/models",
+            "revision": "model card 2026-02-01"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-20",
+          "scope": {
+            "model_version": "2026-02-01"
+          },
+          "confidence": "high"
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.2,
+            "reasoning_effort": "medium"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M tokens, standard tier.",
+              "value": 0.15,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "price.output_per_mtok": {
+              "field_id": "price.output_per_mtok",
+              "class": "price",
+              "metric": "list_price_output",
+              "metric_definition": "Published list price per 1M tokens, standard tier.",
+              "value": 0.6,
+              "unit": "USD per 1M output tokens",
+              "conditions": "standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "latency.ttft_ms": {
+              "field_id": "latency.ttft_ms",
+              "class": "latency",
+              "metric": "ttft_p50",
+              "metric_definition": "Median time from request send to first streamed token, 2k-token prompt, same region.",
+              "value": 260,
+              "unit": "milliseconds",
+              "conditions": "p50, streaming, 2k input tokens, EU region, off-peak",
+              "source": {
+                "url": "https://example.invalid/fictional/latency-report",
+                "revision": "2026-02-25 run"
+              },
+              "retrieved": "2026-02-26",
+              "as_of": "2026-02-25",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "medium"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "planner",
+      "title": "Request planner that decomposes work and chooses tools",
+      "candidate_models": [
+        "fictional/atlas-x@2026-01-15"
+      ],
+      "required_fields": [
+        "quality_benchmark.agentic",
+        "price.input_per_mtok",
+        "capability_limit.context_window",
+        "privacy.training_use"
+      ]
+    },
+    {
+      "role_id": "executor",
+      "title": "Patch executor working from the planner handoff",
+      "candidate_models": [
+        "fictional/atlas-x@2026-01-15",
+        "fictional/atlas-mini@2026-02-01"
+      ],
+      "required_fields": [
+        "quality_benchmark.coding",
+        "price.output_per_mtok",
+        "latency.ttft_ms"
+      ]
+    },
+    {
+      "role_id": "triage",
+      "title": "First-pass triage that classifies and routes incoming work",
+      "candidate_models": [
+        "fictional/atlas-x@2026-01-15",
+        "fictional/atlas-mini@2026-02-01"
+      ],
+      "required_fields": [
+        "price.input_per_mtok",
+        "latency.ttft_ms",
+        "capability_limit.context_window"
+      ]
+    }
+  ]
+}

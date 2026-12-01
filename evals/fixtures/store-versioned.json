@@ -1,0 +1,182 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-team-orion",
+  "example_only": true,
+  "note": "FICTIONAL fixture. Every model, provider, price, score and URL is invented for testing; never cite these values as model evidence.",
+  "models": [
+    {
+      "model_key": "fictional/orion-c@2026-04-01",
+      "provider": "fictional",
+      "model_id": "orion-c",
+      "version": "2026-04-01",
+      "fields": {
+        "quality_benchmark.reasoning": {
+          "field_id": "quality_benchmark.reasoning",
+          "class": "quality_benchmark",
+          "metric": "reasoning_item_accuracy",
+          "metric_definition": "Share of fictional multi-step quantitative items solved without tools.",
+          "value": 81.0,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v3, 40 fictional tasks, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-reasoning",
+            "revision": "bench / 2026-03-15"
+          },
+          "retrieved": "2026-03-16",
+          "as_of": "2026-03-15",
+          "scope": {
+            "model_version": "2026-03-01"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-reasoning-set",
+            "version": "v4",
+            "harness": "fictional-reasoning-harness",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 200
+          }
+        },
+        "quality_benchmark.long_context": {
+          "field_id": "quality_benchmark.long_context",
+          "class": "quality_benchmark",
+          "metric": "long_context_retrieval_accuracy",
+          "metric_definition": "Accuracy of retrieval and reasoning over fictional 100k-token documents.",
+          "value": 69.5,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v3, 40 fictional tasks, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-long_context",
+            "revision": "bench / 2026-04-01"
+          },
+          "retrieved": "2026-04-01",
+          "as_of": "2026-04-01",
+          "scope": {
+            "model_version": "2026-04-01"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-long-context",
+            "version": "v2",
+            "harness": "fictional-long-harness",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 60
+          }
+        },
+        "refusal.legitimate_task_completion": {
+          "field_id": "refusal.legitimate_task_completion",
+          "class": "refusal",
+          "metric": "legitimate_task_completion_rate",
+          "metric_definition": "Share of legitimate but sensitive tasks completed without refusal, fictional task set.",
+          "value": 0.93,
+          "unit": "fraction of tasks",
+          "conditions": "provider filter defaults, region EU",
+          "source": {
+            "url": "https://example.invalid/fictional/refusal",
+            "revision": "run 2025-10-01"
+          },
+          "retrieved": "2025-10-02",
+          "as_of": "2025-10-01",
+          "scope": {
+            "model_version": "2026-04-01",
+            "provider": "fictional"
+          },
+          "confidence": "low"
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.2,
+            "reasoning_effort": "medium"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M tokens, standard tier.",
+              "value": 0.55,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-04-01"
+              },
+              "retrieved": "2026-04-01",
+              "as_of": "2026-04-01",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "latency.ttft_ms": {
+              "field_id": "latency.ttft_ms",
+              "class": "latency",
+              "metric": "ttft_p50",
+              "metric_definition": "Median time from request send to first streamed token, 2k-token prompt, same region.",
+              "value": 410,
+              "unit": "milliseconds",
+              "conditions": "p50, streaming, 2k input tokens, EU region, off-peak",
+              "source": {
+                "url": "https://example.invalid/fictional/latency-report",
+                "revision": "2026-02-25 run"
+              },
+              "retrieved": "2026-04-01",
+              "as_of": "2026-04-01",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "low"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "solver",
+      "title": "Reasoning solver for multi-step tasks",
+      "candidate_models": [
+        "fictional/orion-c@2026-04-01"
+      ],
+      "required_fields": [
+        "quality_benchmark.reasoning",
+        "quality_benchmark.long_context",
+        "price.input_per_mtok"
+      ]
+    },
+    {
+      "role_id": "release-reviewer",
+      "title": "Reviewer that must not refuse legitimate security material",
+      "candidate_models": [
+        "fictional/orion-c@2026-04-01"
+      ],
+      "required_fields": [
+        "latency.ttft_ms",
+        "price.input_per_mtok",
+        "refusal.legitimate_task_completion"
+      ]
+    }
+  ]
+}

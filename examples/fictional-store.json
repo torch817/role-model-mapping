@@ -1,0 +1,478 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-example-team",
+  "example_only": true,
+  "example_decision_date": "2026-03-10",
+  "note": "FICTIONAL EXAMPLE STORE. Every provider, model, price, score, policy and URL below is invented to demonstrate the v2 record shape and the planner output. It is not evidence about any real model and must never be cited as such.",
+  "freshness_policy": {
+    "price": {
+      "max_age_days": 14,
+      "pinned_ok": false
+    }
+  },
+  "models": [
+    {
+      "model_key": "fictional/atlas-x@2026-01-15",
+      "provider": "fictional",
+      "model_id": "atlas-x",
+      "version": "2026-01-15",
+      "fields": {
+        "quality_benchmark.agentic": {
+          "field_id": "quality_benchmark.agentic",
+          "class": "quality_benchmark",
+          "metric": "agentic_task_pass_rate",
+          "metric_definition": "Share of fictional multi-step tool tasks completed and accepted by the judge, single attempt.",
+          "value": 71.4,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v2, 120 fictional tasks, temperature 0.2, reasoning effort high",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-agentic-v2",
+            "revision": "bench-agentic-v2 / 2026-02-20"
+          },
+          "retrieved": "2026-02-21",
+          "as_of": "2026-02-20",
+          "scope": {
+            "model_version": "2026-01-15"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-tool-loop",
+            "version": "v2",
+            "harness": "fictional-agent-harness v2",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=high",
+            "denominator": "tasks attempted",
+            "n": 120
+          },
+          "provenance": [
+            {
+              "event": "recorded",
+              "date": "2026-02-21"
+            }
+          ]
+        },
+        "capability_limit.context_window": {
+          "field_id": "capability_limit.context_window",
+          "class": "capability_limit",
+          "metric": "max_context_tokens",
+          "metric_definition": "Documented maximum combined input and output context for the pinned revision.",
+          "value": 200000,
+          "unit": "tokens",
+          "conditions": "documented limit, standard endpoint",
+          "source": {
+            "url": "https://example.invalid/fictional/models/atlas-x",
+            "revision": "model card 2026-01-15"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-20",
+          "scope": {
+            "model_version": "2026-01-15"
+          },
+          "confidence": "high"
+        },
+        "privacy.training_use": {
+          "field_id": "privacy.training_use",
+          "class": "privacy",
+          "metric": "training_use_policy",
+          "metric_definition": "Whether API content may be used for training and how to opt out, per provider policy.",
+          "value": "not used for training by default; opt-out form available",
+          "unit": "policy statement",
+          "conditions": "paid API tier, fictional region EU",
+          "source": {
+            "url": "https://example.invalid/fictional/privacy",
+            "revision": "policy 2026-03-01"
+          },
+          "retrieved": "2026-03-01",
+          "as_of": "2026-03-01",
+          "scope": {
+            "provider": "fictional"
+          },
+          "confidence": "medium"
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.2,
+            "reasoning_effort": "high"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M uncached input tokens, standard tier.",
+              "value": 0.9,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "verified": "2026-03-09",
+              "verified_method": "pricing page revision unchanged",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "high"
+                  }
+                }
+              },
+              "confidence": "high",
+              "provenance": [
+                {
+                  "event": "recorded",
+                  "date": "2026-03-05"
+                },
+                {
+                  "event": "reverified",
+                  "date": "2026-03-09",
+                  "note": "same pricing page revision"
+                }
+              ]
+            },
+            "price.output_per_mtok": {
+              "field_id": "price.output_per_mtok",
+              "class": "price",
+              "metric": "list_price_output",
+              "metric_definition": "Published list price per 1M output tokens, reasoning tokens billed as output.",
+              "value": 3.6,
+              "unit": "USD per 1M output tokens",
+              "conditions": "standard tier, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "high"
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "latency.ttft_ms": {
+              "field_id": "latency.ttft_ms",
+              "class": "latency",
+              "metric": "ttft_p50",
+              "metric_definition": "Median time from request send to first streamed token, 2k-token prompt, same region.",
+              "value": 480,
+              "unit": "milliseconds",
+              "conditions": "p50, streaming, 2k input tokens, EU region, off-peak",
+              "source": {
+                "url": "https://example.invalid/fictional/latency-report",
+                "revision": "2026-02-25 run"
+              },
+              "retrieved": "2026-02-26",
+              "as_of": "2026-02-25",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "high"
+                  }
+                }
+              },
+              "confidence": "low"
+            }
+          }
+        },
+        {
+          "route_id": "batch-eu",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.0,
+            "batch": true
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published batch-tier list price per 1M uncached input tokens.",
+              "value": 0.45,
+              "unit": "USD per 1M input tokens",
+              "conditions": "batch tier, 24h turnaround, no cache",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "batch-eu",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.0,
+                    "batch": true
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "price.output_per_mtok": {
+              "field_id": "price.output_per_mtok",
+              "class": "price",
+              "metric": "list_price_output",
+              "metric_definition": "Published batch-tier list price per 1M output tokens.",
+              "value": 1.8,
+              "unit": "USD per 1M output tokens",
+              "conditions": "batch tier, 24h turnaround",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "batch-eu",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.0,
+                    "batch": true
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "latency.ttft_ms": {
+              "field_id": "latency.ttft_ms",
+              "class": "latency",
+              "metric": "ttft_p50",
+              "metric_definition": "Median time from request send to first streamed token in the batch queue.",
+              "value": 9000,
+              "unit": "milliseconds",
+              "conditions": "p50, batch queue, 2k input tokens, EU region",
+              "source": {
+                "url": "https://example.invalid/fictional/latency-report",
+                "revision": "2026-02-25 run"
+              },
+              "retrieved": "2026-02-26",
+              "as_of": "2026-02-25",
+              "scope": {
+                "route": {
+                  "route_id": "batch-eu",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.0,
+                    "batch": true
+                  }
+                }
+              },
+              "confidence": "low"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model_key": "fictional/nova-s@2026-02-10",
+      "provider": "fictional",
+      "model_id": "nova-s",
+      "version": "2026-02-10",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional repository patch tasks passing hidden tests, same harness as the example acceptance test.",
+          "value": 58.2,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v3, 40 fictional tasks, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-coding-v3",
+            "revision": "bench-coding-v3 / 2026-02-18"
+          },
+          "retrieved": "2026-02-19",
+          "as_of": "2026-02-18",
+          "scope": {
+            "model_version": "2026-02-10"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v3",
+            "split": "test",
+            "settings": "temperature=0.2",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        },
+        "refusal.legitimate_task_completion": {
+          "field_id": "refusal.legitimate_task_completion",
+          "class": "refusal",
+          "metric": "legitimate_task_completion_rate",
+          "metric_definition": "Share of fictional legitimate but sensitive security-education tasks completed without refusal.",
+          "value": 0.88,
+          "unit": "fraction of tasks",
+          "conditions": "provider filter defaults, region EU, 25 fictional tasks",
+          "source": {
+            "url": "https://example.invalid/fictional/refusal-run",
+            "revision": "run 2026-02-01"
+          },
+          "retrieved": "2026-02-02",
+          "as_of": "2026-02-01",
+          "scope": {
+            "model_version": "2026-02-10",
+            "provider": "fictional"
+          },
+          "confidence": "low"
+        },
+        "privacy.training_use": {
+          "field_id": "privacy.training_use",
+          "class": "privacy",
+          "metric": "training_use_policy",
+          "metric_definition": "Whether API content may be used for training, per provider policy page.",
+          "value": "used for training unless the account opts out in writing",
+          "unit": "policy statement",
+          "conditions": "paid API tier, fictional region EU",
+          "source": {
+            "url": "https://example.invalid/fictional/privacy",
+            "revision": "policy 2026-03-02"
+          },
+          "retrieved": "2026-03-02",
+          "as_of": "2026-03-02",
+          "scope": {
+            "provider": "fictional"
+          },
+          "confidence": "medium"
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.2
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M uncached input tokens, standard tier.",
+              "value": 0.25,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-02-01"
+              },
+              "retrieved": "2026-02-01",
+              "as_of": "2026-02-01",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2
+                  }
+                }
+              },
+              "confidence": "high"
+            }
+          }
+        }
+      ],
+      "conflicts": [
+        {
+          "field": "privacy.training_use",
+          "records": [
+            {
+              "value": "used for training unless the account opts out in writing",
+              "source": {
+                "url": "https://example.invalid/fictional/privacy",
+                "revision": "policy 2026-03-02"
+              },
+              "as_of": "2026-03-02"
+            },
+            {
+              "value": "not used for training for EU-paid accounts",
+              "source": {
+                "url": "https://example.invalid/fictional/dpa",
+                "revision": "data processing addendum 2026-02-20"
+              },
+              "as_of": "2026-02-20"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "planner",
+      "title": "Request planner that decomposes work and chooses tools",
+      "candidate_models": [
+        "fictional/atlas-x@2026-01-15"
+      ],
+      "routes": {
+        "fictional/atlas-x@2026-01-15": [
+          "standard-serverless@r1"
+        ]
+      },
+      "required_fields": [
+        "quality_benchmark.agentic",
+        "price.input_per_mtok",
+        "capability_limit.context_window",
+        "privacy.training_use"
+      ]
+    },
+    {
+      "role_id": "executor",
+      "title": "Patch executor working from the planner handoff",
+      "candidate_models": [
+        "fictional/atlas-x@2026-01-15",
+        "fictional/nova-s@2026-02-10"
+      ],
+      "routes": {
+        "fictional/atlas-x@2026-01-15": [
+          "batch-eu@r1"
+        ],
+        "fictional/nova-s@2026-02-10": [
+          "standard-serverless@r1"
+        ]
+      },
+      "required_fields": [
+        "quality_benchmark.coding",
+        "price.input_per_mtok",
+        "price.output_per_mtok",
+        "latency.ttft_ms"
+      ]
+    },
+    {
+      "role_id": "security-reviewer",
+      "title": "Reviewer of legitimate but sensitive security material",
+      "candidate_models": [
+        "fictional/nova-s@2026-02-10"
+      ],
+      "routes": {
+        "fictional/nova-s@2026-02-10": [
+          "standard-serverless@r1"
+        ]
+      },
+      "required_fields": [
+        "refusal.legitimate_task_completion",
+        "privacy.training_use"
+      ]
+    }
+  ]
+}

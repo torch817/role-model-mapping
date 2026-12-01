@@ -1,0 +1,95 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-team-halo",
+  "example_only": true,
+  "note": "FICTIONAL fixture. Every model, provider, price, score and URL is invented for testing; never cite these values as model evidence.",
+  "models": [
+    {
+      "model_key": "fictional/halo-2@2026-02-01",
+      "provider": "fictional",
+      "model_id": "halo-2",
+      "version": "2026-02-01",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional tasks passing hidden tests in the same harness.",
+          "value": 61.0,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v3, 40 fictional tasks, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench-coding",
+            "revision": "bench / 2026-04-01"
+          },
+          "retrieved": "2026-04-01",
+          "as_of": "2026-04-01",
+          "scope": {
+            "model_version": "2026-02-01"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v3",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.2,
+            "reasoning_effort": "medium"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M tokens, standard tier.",
+              "value": 0.3,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-15"
+              },
+              "retrieved": "2026-03-15",
+              "as_of": "2026-03-15",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "planner",
+      "title": "Planner",
+      "candidate_models": [
+        "fictional/halo-2@2026-02-01"
+      ],
+      "required_fields": [
+        "quality_benchmark.coding",
+        "price.input_per_mtok"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-missing-scope",
+  "example_only": true,
+  "note": "FICTIONAL fixture. Every model, provider, price, score and URL is invented for testing; never cite these values as model evidence.",
+  "models": [
+    {
+      "model_key": "fictional/missing-scope@2026-02-01",
+      "provider": "fictional",
+      "model_id": "missing-scope",
+      "version": "2026-02-01",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional tasks passing hidden tests.",
+          "value": 60.0,
+          "unit": "percent of tasks passed",
+          "conditions": "fictional harness, single attempt",
+          "source": {
+            "url": "https://example.invalid/fictional/bench",
+            "revision": "bench / 2026-02-19"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-19",
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v3",
+            "split": "test",
+            "settings": "temperature=0.2;reasoning=medium",
+            "denominator": "tasks attempted",
+            "n": 40
+          }
+        }
+      },
+      "routes": [
+        {
+          "route_id": "standard-serverless",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.2,
+            "reasoning_effort": "medium"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M tokens, standard tier.",
+              "value": 0.2,
+              "unit": "USD per 1M input tokens",
+              "conditions": "standard tier, no cache",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page 2026-03-05"
+              },
+              "retrieved": "2026-03-05",
+              "as_of": "2026-03-05",
+              "scope": {
+                "route": {
+                  "route_id": "standard-serverless",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.2,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "executor",
+      "candidate_models": [
+        "fictional/missing-scope@2026-02-01"
+      ],
+      "required_fields": [
+        "quality_benchmark.coding",
+        "price.input_per_mtok"
+      ]
+    }
+  ]
+}

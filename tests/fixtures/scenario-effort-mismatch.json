@@ -1,0 +1,129 @@
+{
+  "name": "scenario-effort-mismatch",
+  "example_only": true,
+  "note": "Fictional, platform-neutral scenario. No real model, route, price or date.",
+  "as_of": "2026-03-10",
+  "provenance": {
+    "generated_at": "2026-03-10T14:00:00Z",
+    "generated_by": "planner-step"
+  },
+  "store": {
+    "schema": "role-model-evidence-store/v2",
+    "store_id": "fictional-effort-cohort",
+    "example_only": true,
+    "models": [
+      {
+        "model_key": "fictional/atlas-x@2026-01-15",
+        "provider": "fictional",
+        "model_id": "atlas-x",
+        "version": "2026-01-15",
+        "fields": {
+          "quality_benchmark.coding": {
+            "field_id": "quality_benchmark.coding",
+            "class": "quality_benchmark",
+            "metric": "coding_task_pass_rate",
+            "metric_definition": "Share of fictional patch tasks passing hidden tests under one harness.",
+            "value": 66.1,
+            "unit": "percent of tasks passed",
+            "conditions": "fictional harness v3, split test, 40 tasks, single attempt",
+            "source": {
+              "url": "https://example.invalid/fictional/bench-coding-v3",
+              "revision": "bench-coding-v3 / 2026-02-19"
+            },
+            "retrieved": "2026-03-01",
+            "as_of": "2026-02-19",
+            "scope": {
+              "model_version": "2026-01-15"
+            },
+            "confidence": "medium",
+            "benchmark": {
+              "name": "fictional-patch-pass",
+              "version": "v2",
+              "harness": "fictional-code-harness v3",
+              "split": "test",
+              "settings": "public_effort=max;cohort=frontier-2026-03;prompt=default",
+              "denominator": "tasks attempted",
+              "n": 40
+            }
+          }
+        },
+        "routes": []
+      },
+      {
+        "model_key": "fictional/atlas-mini@2026-02-01",
+        "provider": "fictional",
+        "model_id": "atlas-mini",
+        "version": "2026-02-01",
+        "fields": {
+          "quality_benchmark.coding": {
+            "field_id": "quality_benchmark.coding",
+            "class": "quality_benchmark",
+            "metric": "coding_task_pass_rate",
+            "metric_definition": "Share of fictional patch tasks passing hidden tests under one harness.",
+            "value": 61.0,
+            "unit": "percent of tasks passed",
+            "conditions": "fictional harness v3, split test, 40 tasks, single attempt",
+            "source": {
+              "url": "https://example.invalid/fictional/bench-coding-v3",
+              "revision": "bench-coding-v3 / 2026-02-19"
+            },
+            "retrieved": "2026-03-01",
+            "as_of": "2026-02-19",
+            "scope": {
+              "model_version": "2026-02-01"
+            },
+            "confidence": "medium",
+            "benchmark": {
+              "name": "fictional-patch-pass",
+              "version": "v2",
+              "harness": "fictional-code-harness v3",
+              "split": "test",
+              "settings": "public_effort=default;cohort=frontier-2026-03;prompt=default",
+              "denominator": "tasks attempted",
+              "n": 40
+            }
+          }
+        },
+        "routes": []
+      }
+    ],
+    "roles": [
+      {
+        "role_id": "executor",
+        "title": "Patch executor working from a planner handoff",
+        "candidate_models": [
+          "fictional/atlas-x@2026-01-15",
+          "fictional/atlas-mini@2026-02-01"
+        ],
+        "required_fields": [
+          "quality_benchmark.coding"
+        ]
+      }
+    ]
+  },
+  "receipt": {
+    "schema": "role-model-collection-receipt/v1",
+    "observed_at": "2026-03-10T14:01:00Z",
+    "network_calls": 0,
+    "method": "agent fetched the named fictional pages",
+    "fields": [],
+    "started_at": "2026-03-10T14:00:30Z"
+  },
+  "expect": {
+    "reuse_fields": [
+      "fictional/atlas-x@2026-01-15|-|quality_benchmark.coding",
+      "fictional/atlas-mini@2026-02-01|-|quality_benchmark.coding"
+    ],
+    "planned_network_needed": false,
+    "chronology": "plan_first",
+    "violation_codes": [],
+    "comparability": {
+      "quality_benchmark.coding": {
+        "status": "mismatch",
+        "groups": 2,
+        "rank_eligible": false
+      }
+    },
+    "plan_compliance": "met"
+  }
+}

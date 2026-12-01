@@ -1,0 +1,114 @@
+{
+  "schema": "role-model-evidence-store/v1",
+  "store_id": "fictional-legacy",
+  "example_only": true,
+  "note": "FICTIONAL v1 fixture used to test explicit migration.",
+  "models": [
+    {
+      "model_key": "fictional/atlas-x@2026-01-15",
+      "provider": "fictional",
+      "model_id": "atlas-x",
+      "version": "2026-01-15",
+      "route": {
+        "route_id": "standard-serverless",
+        "revision": "r1",
+        "settings": "temperature 0.2"
+      },
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of fictional patch tasks passing hidden tests.",
+          "value": 66.1,
+          "unit": "percent of tasks passed",
+          "conditions": "harness v3",
+          "source": {
+            "url": "https://example.invalid/fictional/bench",
+            "revision": "bench v3"
+          },
+          "retrieved": "2026-02-20",
+          "as_of": "2026-02-19",
+          "scope": {
+            "model_version": "2026-01-15"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "fictional-patch-pass",
+            "version": "v2",
+            "harness": "fictional-code-harness v3",
+            "n": 40
+          }
+        },
+        "price.input_per_mtok": {
+          "field_id": "price.input_per_mtok",
+          "class": "price",
+          "metric": "list_price_input",
+          "metric_definition": "Published list price per 1M uncached input tokens.",
+          "value": 0.9,
+          "unit": "USD per 1M input tokens",
+          "conditions": "standard tier",
+          "source": {
+            "url": "https://example.invalid/fictional/pricing",
+            "revision": "pricing 2026-03-05"
+          },
+          "retrieved": "2026-03-05",
+          "as_of": "2026-03-05",
+          "scope": {
+            "route_revision": "r1"
+          },
+          "confidence": "high"
+        },
+        "latency.ttft_ms": {
+          "field_id": "latency.ttft_ms",
+          "class": "latency",
+          "metric": "ttft_p50",
+          "metric_definition": "Median request-to-first-token latency.",
+          "value": 480,
+          "unit": "milliseconds",
+          "conditions": "p50, streaming",
+          "source": {
+            "url": "https://example.invalid/fictional/latency",
+            "revision": "run"
+          },
+          "retrieved": "2026-02-26",
+          "as_of": "2026-02-25",
+          "scope": {
+            "model_version": "2026-01-15",
+            "route_revision": "r1"
+          },
+          "confidence": "low"
+        },
+        "privacy.training_use": {
+          "field_id": "privacy.training_use",
+          "class": "privacy",
+          "metric": "training_use_policy",
+          "metric_definition": "Whether API content may be used for training.",
+          "value": "not used for training",
+          "unit": "policy statement",
+          "conditions": "paid tier",
+          "source": {
+            "url": "https://example.invalid/fictional/privacy",
+            "revision": "policy"
+          },
+          "retrieved": "2026-03-01",
+          "as_of": "2026-03-01",
+          "scope": {},
+          "confidence": "medium"
+        }
+      }
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "executor",
+      "candidate_models": [
+        "fictional/atlas-x@2026-01-15"
+      ],
+      "required_fields": [
+        "quality_benchmark.coding",
+        "price.input_per_mtok"
+      ]
+    }
+  ]
+}

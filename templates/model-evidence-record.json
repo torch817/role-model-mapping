@@ -1,0 +1,211 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-template-example",
+  "example_only": true,
+  "note": "FICTIONAL TEMPLATE. Every model name, provider, price, score, date and URL here is invented to show the record shape. Replace with your own sourced records; never copy these values into a decision.",
+  "freshness_policy": {
+    "price": {
+      "max_age_days": 7,
+      "pinned_ok": false
+    }
+  },
+  "models": [
+    {
+      "model_key": "fictional/example-model@2026-01-01",
+      "provider": "fictional",
+      "model_id": "example-model",
+      "version": "2026-01-01",
+      "fields": {
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "coding_task_pass_rate",
+          "metric_definition": "Share of repository patch tasks passing hidden tests, harness, split and denominator named, single attempt.",
+          "value": 0.0,
+          "unit": "percent of tasks passed",
+          "conditions": "harness vX, split test, N tasks, single attempt, temperature 0",
+          "source": {
+            "url": "https://example.invalid/fictional/benchmark",
+            "revision": "benchmark vX / YYYY-MM-DD"
+          },
+          "retrieved": "2026-01-02",
+          "verified": "2026-01-09",
+          "verified_method": "benchmark page revision unchanged",
+          "as_of": "2026-01-01",
+          "scope": {
+            "model_version": "2026-01-01"
+          },
+          "confidence": "medium",
+          "benchmark": {
+            "name": "example-coding-suite",
+            "version": "vX",
+            "harness": "harness vX",
+            "split": "test",
+            "settings": "public_effort=default;prompt=default;temperature=0",
+            "denominator": "tasks attempted",
+            "n": 40
+          },
+          "provenance": [
+            {
+              "event": "recorded",
+              "date": "2026-01-02"
+            },
+            {
+              "event": "reverified",
+              "date": "2026-01-09",
+              "note": "same source revision, value unchanged"
+            }
+          ]
+        },
+        "capability_limit.context_window": {
+          "field_id": "capability_limit.context_window",
+          "class": "capability_limit",
+          "metric": "max_context_tokens",
+          "metric_definition": "Documented maximum combined input and output context for the pinned revision and standard endpoint.",
+          "value": 0,
+          "unit": "tokens",
+          "conditions": "documented limit, standard endpoint",
+          "source": {
+            "url": "https://example.invalid/fictional/model-card",
+            "revision": "model card YYYY-MM-DD"
+          },
+          "retrieved": "2026-01-02",
+          "as_of": "2026-01-01",
+          "scope": {
+            "model_version": "2026-01-01"
+          },
+          "confidence": "high"
+        },
+        "privacy.training_use": {
+          "field_id": "privacy.training_use",
+          "class": "privacy",
+          "metric": "training_use_policy",
+          "metric_definition": "Whether API content may be used for training, and the opt-out mechanism, per provider policy.",
+          "value": "state the policy verbatim, briefly",
+          "unit": "policy statement",
+          "conditions": "tier, region, contract type",
+          "source": {
+            "url": "https://example.invalid/fictional/privacy",
+            "revision": "policy YYYY-MM-DD"
+          },
+          "retrieved": "2026-01-02",
+          "as_of": "2026-01-01",
+          "scope": {
+            "provider": "fictional"
+          },
+          "confidence": "medium"
+        }
+      },
+      "routes": [
+        {
+          "route_id": "example-standard",
+          "revision": "r1",
+          "settings": {
+            "temperature": 0.0,
+            "reasoning_effort": "medium"
+          },
+          "fields": {
+            "price.input_per_mtok": {
+              "field_id": "price.input_per_mtok",
+              "class": "price",
+              "metric": "list_price_input",
+              "metric_definition": "Published list price per 1M uncached input tokens at the stated tier.",
+              "value": 0.0,
+              "unit": "USD per 1M input tokens",
+              "conditions": "catalog list price; standard tier, no cache, no batch discount",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page YYYY-MM-DD"
+              },
+              "retrieved": "2026-01-02",
+              "as_of": "2026-01-01",
+              "scope": {
+                "route": {
+                  "route_id": "example-standard",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.0,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "high"
+            },
+            "price.cache_read_per_mtok": {
+              "field_id": "price.cache_read_per_mtok",
+              "class": "price",
+              "metric": "list_price_cache_read",
+              "metric_definition": "Published price per 1M cached input tokens read, with the cache-hit condition stated.",
+              "value": 0.0,
+              "unit": "USD per 1M cached input tokens",
+              "conditions": "prefix cache hit, standard tier, TTL stated by provider",
+              "source": {
+                "url": "https://example.invalid/fictional/pricing",
+                "revision": "pricing page YYYY-MM-DD"
+              },
+              "retrieved": "2026-01-02",
+              "as_of": "2026-01-01",
+              "scope": {
+                "route": {
+                  "route_id": "example-standard",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.0,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "medium"
+            },
+            "latency.ttft_ms": {
+              "field_id": "latency.ttft_ms",
+              "class": "latency",
+              "metric": "ttft_p50",
+              "metric_definition": "Median request-to-first-token latency, streaming, stated prompt length and region.",
+              "value": 0,
+              "unit": "milliseconds",
+              "conditions": "p50, streaming, N input tokens, region, date window",
+              "source": {
+                "url": "https://example.invalid/fictional/latency",
+                "revision": "run YYYY-MM-DD"
+              },
+              "retrieved": "2026-01-02",
+              "as_of": "2026-01-01",
+              "scope": {
+                "route": {
+                  "route_id": "example-standard",
+                  "revision": "r1",
+                  "settings": {
+                    "temperature": 0.0,
+                    "reasoning_effort": "medium"
+                  }
+                }
+              },
+              "confidence": "low"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "example-role",
+      "title": "Replace with the work, not a model or job title",
+      "candidate_models": [
+        "fictional/example-model@2026-01-01"
+      ],
+      "routes": {
+        "fictional/example-model@2026-01-01": [
+          "example-standard@r1"
+        ]
+      },
+      "required_fields": [
+        "quality_benchmark.coding",
+        "price.input_per_mtok",
+        "latency.ttft_ms",
+        "privacy.training_use"
+      ]
+    }
+  ]
+}

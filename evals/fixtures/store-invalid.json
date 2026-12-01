@@ -1,0 +1,86 @@
+{
+  "schema": "role-model-evidence-store/v2",
+  "store_id": "fictional-invalid",
+  "example_only": true,
+  "note": "FICTIONAL fixture. Every model, provider, price, score and URL is invented for testing; never cite these values as model evidence.",
+  "models": [
+    {
+      "provider": "fictional",
+      "model_id": "broken",
+      "routes": [],
+      "fields": {
+        "price.input_per_mtok": {
+          "field_id": "price.input_per_mtok",
+          "class": "tariff",
+          "value": 1.0
+        },
+        "quality_benchmark.coding": {
+          "field_id": "quality_benchmark.coding",
+          "class": "quality_benchmark",
+          "metric": "x",
+          "metric_definition": "short",
+          "value": "n/a",
+          "unit": "x",
+          "conditions": "",
+          "source": {
+            "url": "ftp://bad",
+            "revision": ""
+          },
+          "retrieved": "2026-13-40",
+          "as_of": "2026-01-01",
+          "scope": {
+            "unknown_key": 1
+          },
+          "confidence": "certain",
+          "benchmark": {
+            "name": "",
+            "version": "v1",
+            "harness": "h",
+            "split": "test",
+            "settings": "s",
+            "denominator": "d",
+            "n": 0
+          }
+        },
+        "privacy.training_use": {
+          "field_id": "privacy.training_use",
+          "class": "privacy",
+          "metric": "p",
+          "metric_definition": "A policy statement for testing.",
+          "value": "not used for training",
+          "unit": "policy",
+          "conditions": "c",
+          "source": {
+            "url": "https://example.invalid/x",
+            "revision": "r"
+          },
+          "retrieved": "2026-01-01",
+          "as_of": "2026-01-01",
+          "scope": {
+            "provider": "fictional"
+          },
+          "confidence": "medium"
+        }
+      },
+      "model_key": "fictional/broken@v1",
+      "version": "v1",
+      "route": {
+        "route_id": "x",
+        "revision": "r1",
+        "settings": "temperature 0.2"
+      },
+      "credentials_probe": {
+        "api_key": "fictional-placeholder-value"
+      }
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "r",
+      "required_fields": [
+        "price.input_per_mtok"
+      ],
+      "candidate_models": []
+    }
+  ]
+}
