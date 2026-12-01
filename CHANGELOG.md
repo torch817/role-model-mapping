@@ -10,14 +10,16 @@ Patch release. Store, plan and receipt schemas stay at v2/v2/v1; existing stores
 
 - Freshness policy: an explicit `null` `max_age_days` is rejected with a typed error (exit 2) instead of reaching a comparison with `None`; an absent key still inherits the default.
 - Economics: NaN and infinity prices, and costs that overflow, are refused with `EconomicsError` (exit 2), and JSON output forbids non-finite literals.
+- Economics: a retry cap too large to represent as a finite number (`max_attempts: 10**400`) is refused with `EconomicsError` (exit 2) on every `expected_cost` path and in `effective_success`, instead of escaping as an untyped `OverflowError`.
 - Economics: a malformed cost workload — non-object file, missing required keys, non-object `input_tokens` or `prices`, unreadable or non-JSON file — is refused with a typed error before any field is read; the workload file is closed after reading.
 - Benchmark identity: a `quality_benchmark` value without a structured `benchmark` identity is a validation error (`validate`, `validate --strict` and `plan` exit 2), and identity-less quality entries remain visible in comparability as `unknown` and rank-ineligible instead of being silently skipped. Migration already quarantined the same shape.
+- Benchmark identity: a mixed set — one entry with a recorded identity, one without — reports `unknown`, not `mismatch`; a definite identity difference is claimed only between two recorded identities, while a unit difference still reports `mismatch`.
 - Ledger: the plan shape is validated before any recorded field is read, so a malformed plan fails with `StoreError` (exit 2) and writes nothing; an entry is serialized before the ledger is opened, so a bad entry cannot create or truncate it; existing lines that are not JSON objects and ledger IO errors are typed errors.
 - Migration: a write failure for `--out` is a typed `StoreError` (exit 2) instead of a traceback.
 
 ### Tests
 
-- Added regression coverage for every repair: 7 freshness-policy tests, 20 finite-economics tests plus a re-runnable 72-case probe, 10 workload-shape tests, 6 benchmark-identity tests, 8 ledger tests and 1 migration IO test. Full suite: 142 tests.
+- Added regression coverage for every repair: 7 freshness-policy tests, 25 finite-economics tests plus a re-runnable 74-case probe, 10 workload-shape tests, 8 benchmark-identity tests, 8 ledger tests and 1 migration IO test. Full suite: 149 tests.
 
 ## [2.1.0] — 2026-12-01
 

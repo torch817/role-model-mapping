@@ -705,6 +705,22 @@ def _decorate(base, field, roles, model_key, route):
     return entry
 
 
+def _identity_complete(entry):
+    """True when this entry records a value for every benchmark identity component.
+
+    An absent ``benchmark``, an empty one, a missing component or the
+    ``unrecorded`` sentinel all leave the identity unknown. An unknown identity
+    can be neither a match nor a definite difference.
+    """
+    benchmark = entry.get("benchmark")
+    if not isinstance(benchmark, dict) or not benchmark:
+        return False
+    return all(
+        key in benchmark and benchmark[key] is not None and str(benchmark[key]) != UNRECORDED
+        for key in BENCHMARK_KEYS
+    )
+
+
 def _comparability(entries):
     """Cross-model comparability of reused benchmark fields.
 
@@ -730,24 +746,24 @@ def _comparability(entries):
         if len(models) < 2:
             continue
         identities = {tuple(sorted((entry.get("benchmark") or {}).items())) for entry in items}
-        incomplete = any(
-            not entry.get("benchmark")
-            or any(str(entry["benchmark"].get(key)) == UNRECORDED for key in BENCHMARK_KEYS)
-            for entry in items
-        )
+        incomplete = any(not _identity_complete(entry) for entry in items)
         units = {entry.get("unit") for entry in items}
         differences = []
-        if len(identities) > 1:
+        # An identity that is unknown on either side supports no difference
+        # claim: only compare component values when both sides recorded them.
+        if not incomplete and len(identities) > 1:
             known = [entry.get("benchmark") or {} for entry in items]
             for key in BENCHMARK_KEYS:
                 if len({str(identity.get(key)) for identity in known}) > 1:
                     differences.append(key)
         if len(units) > 1:
             differences.append("unit")
-        if len(identities) > 1 or len(units) > 1:
+        if len(units) > 1:
             status = "mismatch"
         elif incomplete:
             status = "unknown"
+        elif len(identities) > 1:
+            status = "mismatch"
         else:
             status = "ok"
         grouped_identities = {}

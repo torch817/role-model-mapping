@@ -133,6 +133,8 @@ for cost in NASTY:
     check(f"per_attempt_cost={cost!r}", lambda cost=cost: e.expected_cost(cost, 0.5, 2))
 for attempts in (10**400, 0, -1, True, 1.5):
     check(f"max_attempts={attempts!r}", lambda attempts=attempts: e.expected_cost(1.0, 0.0, attempts))
+check("max_attempts=10**400 with p=0.5", lambda: e.expected_cost(1.0, 0.5, 10**400))
+check("effective_success 10**400 attempts", lambda: e.effective_success(0.5, 10**400))
 for probability in (NAN, INF, -0.1, 1.1, True, "0.9", 0.0, 1.0):
     check(f"success_probability={probability!r}", lambda p=probability: e.expected_cost(1.0, p, 2))
 check("overflow 1e308 x 2 attempts", lambda: e.expected_cost(1e308, 0.0, 2))

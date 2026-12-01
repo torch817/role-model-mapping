@@ -525,6 +525,46 @@ class BenchmarkIdentityRequiredTests(unittest.TestCase):
         self.assertEqual(report["identities"], [{}])
         self.assertEqual(report["groups"][0]["identity"], {})
 
+    def _identity_entries(self, first_benchmark, second_benchmark):
+        return [
+            {
+                "field": "quality_benchmark.coding",
+                "class": "quality_benchmark",
+                "model_key": "fictional/atlas-x@2026-01-15",
+                "value": 66.1,
+                "unit": "percent of tasks passed",
+                **({"benchmark": first_benchmark} if first_benchmark is not None else {}),
+            },
+            {
+                "field": "quality_benchmark.coding",
+                "class": "quality_benchmark",
+                "model_key": "fictional/atlas-mini@2026-02-01",
+                "value": 72.4,
+                "unit": "percent of tasks passed",
+                **({"benchmark": second_benchmark} if second_benchmark is not None else {}),
+            },
+        ]
+
+    def test_mixed_identity_is_unknown_not_a_mismatch(self):
+        # One entry carries a full identity, the other none: the identity is
+        # unknown, so it is not a definite difference between two known ones.
+        entries = self._identity_entries(support.quality_field()["benchmark"], None)
+        report = self.m._comparability(entries)["quality_benchmark.coding"]
+        self.assertEqual(report["status"], "unknown")
+        self.assertFalse(report["rank_eligible"])
+        self.assertNotIn("differences", report)
+
+    def test_complete_but_different_identities_are_still_a_mismatch(self):
+        # Control: the unknown label must not flatten a real identity conflict.
+        first = support.quality_field()["benchmark"]
+        second = support.quality_field()["benchmark"]
+        second["settings"] = "temperature=0.2;reasoning=high"
+        entries = self._identity_entries(first, second)
+        report = self.m._comparability(entries)["quality_benchmark.coding"]
+        self.assertEqual(report["status"], "mismatch")
+        self.assertFalse(report["rank_eligible"])
+        self.assertIn("settings", report["differences"])
+
     def test_nonbenchmark_evidence_still_validates(self):
         store = support.make_store(model_fields={}, role_fields=["price.input_per_mtok"])
         errors, _ = self.m.validate_store(store)

@@ -73,6 +73,22 @@ def _finite_result(value, where):
     return value
 
 
+def _unit_power(base, exponent, where):
+    """``base ** exponent`` for a probability base and an integer retry cap.
+
+    ``float ** int`` converts the exponent to a double, so a cap beyond that
+    range (``10**400``) fails before the arithmetic can underflow to zero. The
+    cap is part of the calculation on every path, so it gets the same finite
+    check the ``p == 0`` path already applied; a base in [0, 1] then cannot
+    overflow, and the ``OverflowError`` guard keeps that guarantee explicit.
+    """
+    _finite_number(exponent, where)
+    try:
+        return base ** exponent
+    except OverflowError:
+        raise EconomicsError(f"{where}: {exponent!r} is too large to represent as a finite number") from None
+
+
 def _amount(tokens, unit_price, denominator, where):
     """tokens * unit_price / denominator, refusing overflow instead of returning inf."""
     try:
@@ -177,7 +193,9 @@ def expected_cost(per_attempt_cost, success_probability, max_attempts):
     if success_probability == 0:
         expected_attempts = _finite_number(max_attempts, "max_attempts")
     else:
-        expected_attempts = (1 - (1 - success_probability) ** max_attempts) / success_probability
+        expected_attempts = (
+            1 - _unit_power(1 - success_probability, max_attempts, "max_attempts")
+        ) / success_probability
     return {
         "expected_attempts": round(_finite_result(expected_attempts, "expected_attempts"), 10),
         "expected_cost": round(_finite_result(per_attempt_cost * expected_attempts, "expected_cost"), 10),
@@ -222,7 +240,7 @@ def effective_success(first_attempt_success, attempts):
     value = _check_probabilities([first_attempt_success])[0]
     if attempts == 0:
         return 0.0
-    return round(1 - (1 - value) ** attempts, 10)
+    return round(1 - _unit_power(1 - value, attempts, "attempts"), 10)
 
 
 def _validate_workload(workload):

@@ -151,6 +151,30 @@ class FiniteExpectedCostTests(unittest.TestCase):
         with self.assertRaises(self.e.EconomicsError):
             self.e.expected_cost(per_attempt_cost=1e308, success_probability=0.0, max_attempts=2)
 
+    def test_overflowing_retry_cap_is_refused_when_retries_can_happen(self):
+        # The p == 0 path already refused an unrepresentable cap; the p > 0
+        # path let ``float ** int`` raise a bare OverflowError instead.
+        with self.assertRaises(self.e.EconomicsError) as caught:
+            self.e.expected_cost(per_attempt_cost=1.0, success_probability=0.5, max_attempts=10**400)
+        self.assertIn("max_attempts", str(caught.exception))
+
+    def test_overflowing_retry_cap_is_refused_when_the_first_attempt_succeeds(self):
+        with self.assertRaises(self.e.EconomicsError) as caught:
+            self.e.expected_cost(per_attempt_cost=1.0, success_probability=1.0, max_attempts=10**400)
+        self.assertIn("max_attempts", str(caught.exception))
+
+    def test_effective_success_refuses_an_unrepresentable_retry_cap(self):
+        # Same invariant on the other public retry computation.
+        with self.assertRaises(self.e.EconomicsError) as caught:
+            self.e.effective_success(0.5, 10**400)
+        self.assertIn("attempts", str(caught.exception))
+
+    def test_large_but_representable_retry_cap_still_computes(self):
+        result = self.e.expected_cost(per_attempt_cost=1.0, success_probability=0.5, max_attempts=10**6)
+        self.assertAlmostEqual(result["expected_attempts"], 2.0, places=9)
+        self.assertAlmostEqual(result["expected_cost"], 2.0, places=9)
+        json.dumps(result, allow_nan=False)
+
     def test_normal_expected_cost_stays_finite_and_rfc_serialisable(self):
         result = self.e.expected_cost(per_attempt_cost=1.0, success_probability=0.5, max_attempts=2)
         self.assertAlmostEqual(result["expected_cost"], 1.5, places=9)
@@ -194,6 +218,15 @@ class FiniteCliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertEqual(out, "")
         self.assertIn("error:", err)
+
+    def test_overflowing_retry_cap_workload_exits_two_naming_the_field(self):
+        workload = self._workload(0.9)
+        workload["max_attempts"] = 10**400
+        code, out, err = self._run(workload)
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("max_attempts", err)
+        self.assertNotIn("Traceback", err)
 
     def test_successful_workload_prints_rfc_json(self):
         code, out, _ = self._run(self._workload(0.9))
